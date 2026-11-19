@@ -24,7 +24,7 @@ public class ExceptionHandlerAdvice {
     @ExceptionHandler(value = { HttpMessageNotWritableException.class })
     public ResponseEntity<Object> handleStrangeException(HttpMessageNotWritableException e) {
         logger.error(e.getMessage());
-        return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).body(new ErrorMessage(e.getMessage()));
+        return ResponseEntity.status(418).body(new ErrorMessage(e.getMessage()));
     }
 
     // TODO: far funzionare l'entrypoint nel security config

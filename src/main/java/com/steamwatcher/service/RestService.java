@@ -1,9 +1,9 @@
 package com.steamwatcher.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.steamwatcher.exceptions.RestException;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -22,14 +22,15 @@ public class RestService {
 
     private final GoogleService googleService;
     private static final OkHttpClient CLIENT = new OkHttpClient().newBuilder().build();
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .build();
 
     private static final String EMPTY_BODY = "Il server remoto ha risposto con successo, ma ritornando un body vuoto";
 
     public RestService(GoogleService googleService) {
         this.googleService = googleService;
-        MAPPER.registerModule(new JavaTimeModule());
-        MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     public synchronized Response executeRequest(Request request) throws IOException {
@@ -117,7 +118,7 @@ public class RestService {
         String serialized;
         try {
             serialized = MAPPER.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             String message = String.format("Errore nel parsing del body della richiesta: %s", e.getMessage());
             throw new RestException(message);
         }
