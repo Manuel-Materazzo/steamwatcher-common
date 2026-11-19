@@ -14,8 +14,16 @@
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <name>Simple Maven example</name>
-    <url>https://jitpack.io/#jitpack/maven-simple/0.1</url>
+    <name>steamwatcher-commons</name>
+    <url>https://github.com/Manuel-Materazzo/steamwatcher-common</url>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/Manuel-Materazzo/steamwatcher-common</url>
+        </repository>
+    </distributionManagement>
 
     <properties>
         <java.version>17</java.version>
