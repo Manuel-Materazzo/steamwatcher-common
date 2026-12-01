@@ -11,7 +11,7 @@
 
     <groupId>com.steamwatcher</groupId>
     <artifactId>steamwatcher-commons</artifactId>
-    <version>1.0</version>
+    <version>1.1</version>
     <packaging>jar</packaging>
 
     <name>steamwatcher-commons</name>
@@ -103,6 +103,17 @@
             <artifactId>guava</artifactId>
             <version>33.8.0-jre</version>
         </dependency>
+        <!-- Needed to compile against MissingServletRequestParameterException; supplied by the consuming web apps -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -113,6 +124,14 @@
                 <configuration>
                     <source>17</source>
                     <target>17</target>
+                    <!-- explicit processor path: JDK 23+ no longer runs classpath annotation processors by default -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
