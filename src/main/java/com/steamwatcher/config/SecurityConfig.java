@@ -1,5 +1,6 @@
 package com.steamwatcher.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -53,19 +54,23 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * Comma-separated list of allowed CORS origins (no trailing slashes).
+     * Override with {@code steamwatcher.cors.allowed-origins} to drop localhost in production.
+     */
+    @Value("${steamwatcher.cors.allowed-origins:http://localhost:4200,https://steamwatcher.com,https://www.steamwatcher.com,https://beta.steamwatcher.com,https://csgo.steamwatcher.com,https://cs2.steamwatcher.com}")
+    private String allowedOrigins;
+
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:4200",
-                "https://steamwatcher.com/",
-                "https://www.steamwatcher.com/",
-                "https://beta.steamwatcher.com/",
-                "https://csgo.steamwatcher.com/",
-                "https://cs2.steamwatcher.com/"
-        ));
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(o -> !o.isEmpty())
+                .map(o -> o.endsWith("/") ? o.substring(0, o.length() - 1) : o)
+                .toList());
         configuration.setAllowedMethods(Arrays.asList("PATCH", "DELETE", "GET", "POST", "OPTIONS", "PUT"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
