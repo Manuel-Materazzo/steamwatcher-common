@@ -109,7 +109,7 @@ public class CurrencyConversionService {
 
         } catch (IOException | RestException e) {
             logger.error(e.getMessage());
-            e.printStackTrace();
+            logger.error("Failed to refresh currency rates", e);
         }
     }
 

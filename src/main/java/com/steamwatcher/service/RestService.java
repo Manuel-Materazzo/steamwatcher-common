@@ -15,13 +15,19 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Scope("singleton")
 public class RestService {
 
     private final GoogleService googleService;
-    private static final OkHttpClient CLIENT = new OkHttpClient().newBuilder().build();
+    private static final OkHttpClient CLIENT = new OkHttpClient().newBuilder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(60, TimeUnit.SECONDS)
+            .build();
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
@@ -33,11 +39,11 @@ public class RestService {
         this.googleService = googleService;
     }
 
-    public synchronized Response executeRequest(Request request) throws IOException {
+    public Response executeRequest(Request request) throws IOException {
         return CLIENT.newCall(request).execute();
     }
 
-    public synchronized Response executeM2MRequest(Request request) throws IOException {
+    public Response executeM2MRequest(Request request) throws IOException {
         Request authenticatedRequest = request.newBuilder()
                 .addHeader("Authorization", "Bearer " + googleService.getToken())
                 .build();
@@ -52,7 +58,7 @@ public class RestService {
      */
     public void validateResponse(HttpRequest request, HttpResponse<String> response) throws RestException {
         // Verifica che l'uri della risposta sia uguale a quello della richiesta
-        if (response.uri() != request.uri()) {
+        if (!Objects.equals(response.uri(), request.uri())) {
             String message = "Il server remoto ha risposto da un'uri diverso da quello previsto";
             throw new RestException(message);
         }

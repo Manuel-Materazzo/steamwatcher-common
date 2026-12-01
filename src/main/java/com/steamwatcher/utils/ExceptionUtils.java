@@ -31,7 +31,11 @@ public class ExceptionUtils {
     }
 
     /**
-     * riduce il boilerplate delle eccezioni con il wait e il retry
+     * Reduces the boilerplate of exceptions with wait and retry.
+     *
+     * <p><b>Warning:</b> this blocks the calling thread (a Quartz worker) for 120 seconds and then requests an
+     * immediate refire with no attempt limit. A permanently failing job will hold a worker forever and can exhaust
+     * the scheduler thread pool. Prefer bounded retries with backoff in the calling service.</p>
      */
     public static void handleExceptionAndWaitForRetry(
             String name,
@@ -77,11 +81,14 @@ public class ExceptionUtils {
                 scheduler.clear();
             }catch (SchedulerException se2){
 
-                message = "Failed to clear the schedule!, i'm tired boss... i'm going to sleep...";
+                message = "Failed to clear the schedule!, the scheduler is in an unrecoverable state";
                 logger.error(message);
 
-                // se anche questo fallisce, spengo tutto e vaffanculo
-                System.exit(1);
+                // never terminate the JVM from library code: propagate the failure to the caller
+                logger.error("Unable to recover the scheduler, giving up", se2);
+                JobExecutionException fatal = new JobExecutionException(se2.getMessage(), se2);
+                fatal.setUnscheduleAllTriggers(true);
+                throw fatal;
             }
 
         }

@@ -16,26 +16,31 @@ import java.util.List;
 @Scope("singleton")
 public class GoogleService {
 
-    private ServiceAccountCredentials credentials;
+    private volatile ServiceAccountCredentials credentials;
+    private final Object credentialsLock = new Object();
 
     @Value("${steamwatcher.m2m-auth-file:}")
     public String authFilename;
 
+    /**
+     * Returns an ID token for M2M calls. Thread-safe: credential initialization and refresh are serialized.
+     */
     public String getToken() throws IOException {
+        synchronized (credentialsLock) {
+            // if there are no credentials yet, log in
+            if (credentials == null) {
+                initializeCredentials();
+            }
 
-        // se non ho credenziali loggo
-        if (credentials == null) {
-            initializeCredentials();
+            // refresh if the login expired
+            credentials.refreshIfExpired();
+
+            // extract the id token
+            String audience = "https://steamwatcher.com";
+            IdToken idToken = credentials.idTokenWithAudience(audience, new ArrayList<>());
+
+            return idToken.getTokenValue();
         }
-
-        // se il login è scaduto refresho
-        credentials.refreshIfExpired();
-
-        // estraggo l'id token
-        String audience = "https://steamwatcher.com";
-        IdToken idToken = credentials.idTokenWithAudience(audience, new ArrayList<>());
-
-        return idToken.getTokenValue();
     }
 
     private void initializeCredentials() throws IOException {
