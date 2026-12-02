@@ -12,6 +12,7 @@ import java.util.ArrayList;
 public class TokenPayload {
     private String at_hash;
     private String sub;
+    private String legacy_sub;
     private boolean email_verified;
     private String iss;
     private String given_name;
