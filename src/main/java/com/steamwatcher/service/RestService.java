@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 @Scope("singleton")
 public class RestService {
 
-    private final GoogleService googleService;
+    private final ZitadelM2MTokenService zitadelM2MTokenService;
     private static final OkHttpClient CLIENT = new OkHttpClient().newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
@@ -35,8 +35,8 @@ public class RestService {
 
     private static final String EMPTY_BODY = "Il server remoto ha risposto con successo, ma ritornando un body vuoto";
 
-    public RestService(GoogleService googleService) {
-        this.googleService = googleService;
+    public RestService(ZitadelM2MTokenService zitadelM2MTokenService) {
+        this.zitadelM2MTokenService = zitadelM2MTokenService;
     }
 
     public Response executeRequest(Request request) throws IOException {
@@ -45,7 +45,7 @@ public class RestService {
 
     public Response executeM2MRequest(Request request) throws IOException {
         Request authenticatedRequest = request.newBuilder()
-                .addHeader("Authorization", "Bearer " + googleService.getToken())
+                .addHeader("Authorization", "Bearer " + zitadelM2MTokenService.getToken())
                 .build();
         return CLIENT.newCall(authenticatedRequest).execute();
     }
